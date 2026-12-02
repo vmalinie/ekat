@@ -7,7 +7,9 @@ authors = [
     { name = "Ville Maliniemi", email = "361562652+vmalinie@users.noreply.github.com" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "pandas>=3.1.2",
+]
 
 [project.scripts]
 ekat = "ekat:main"
