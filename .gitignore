@@ -9,5 +9,6 @@ wheels/
 # Virtual environments
 .venv
 *.asv
-data/
+data/*
+!data/optiwatti_weekly.csv
 *.png
