@@ -1,3 +1,16 @@
+"""Optiwatti heating analysis: split, regression, and data loading."""
+
+import csv
+from pathlib import Path
+import pandas as pd
+
+DATA = (
+    Path("/home/ville/projects/python_project/ekat/src/ekat/optiwatti.py").parent.parent.parent
+    / "data"
+    / "optiwatti_weekly.csv"
+)
+
+
 def base_consumption(e_weekly: list[float], n_weeks: int = 8) -> float:
     """Return mean weekly consumption over the first n_weeks (Assumed non-heating period)."""
     window = e_weekly[0:n_weeks]
@@ -28,4 +41,20 @@ def hdd_fit(temps: list[float], heat: list[float], t_ref: float = 17.0) -> tuple
     return a, b
 
 
-# def load_weekly(path) -> tuple[list[float], list[float]]:
+def load_weekly(path: Path) -> tuple[list[float], list[float]]:
+    """Read the weekly series and return (kwh, temp_c) as a two float lists."""
+    kwh: list[float] = []
+    temps: list[float] = []
+    with path.open(newline="", encoding="utf-8") as fh:
+        reader = csv.DictReader(fh)
+        for row in reader:
+            kwh.append(float(row["kwh"]))
+            temps.append(float(row["temp_c"]))
+    return kwh, temps
+
+
+df = pd.read_csv(DATA, parse_dates=["date"])
+df.head()
+df.dtypes
+df.describe()
+df = df.set_index("date")
