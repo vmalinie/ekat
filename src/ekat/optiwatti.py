@@ -2,7 +2,9 @@
 
 import csv
 from pathlib import Path
+import matplotlib.pyplot as plt
 import pandas as pd
+
 
 DATA = (
     Path("/home/ville/projects/python_project/ekat/src/ekat/optiwatti.py").parent.parent.parent
@@ -53,8 +55,40 @@ def load_weekly(path: Path) -> tuple[list[float], list[float]]:
     return kwh, temps
 
 
-df = pd.read_csv(DATA, parse_dates=["date"])
-df.head()
-df.dtypes
-df.describe()
-df = df.set_index("date")
+def plot_weekly(df: pd.DataFrame, out: str = "weekly.png") -> None:
+    """Bar chart of weekly consumption with mean temperature as a line (twin axes)."""
+    fig, ax = plt.subplots(figsize=(11, 4.5))
+
+    colors = ["#1171BE" if d.year == 2022 else "#DD5400" for d in df.index]
+    ax.bar(df.index, df["kwh"], width=6, color=colors)
+    ax.set_ylabel("kwh/week", color="#1171BE")
+    ax.tick_params(axis="y", colors="#1171BE")
+    ax.set_xlabel("2022-2023")
+
+    ax2 = ax.twinx()
+    ax2.plot(df.index, df["temp_c"], color="black", lw=1.8)
+    ax2.set_ylabel("°C", color="black")
+    ax2.set_ylim(-15, 20)
+
+    ax.set_title(
+        "Weekly electricity consumption and mean temperature.\n"
+        "Different colorbars represent times before and after Optiwatti installment."
+    )
+    ax.figure.tight_layout()
+    ax.figure.savefig(out, dpi=150)
+    plt.close(fig)
+
+
+if __name__ == "__main__":
+    df = pd.read_csv(DATA, parse_dates=["date"]).set_index("date")
+    kwh, temps = df["kwh"].tolist(), df["temp_c"].tolist()
+
+    base = base_consumption(kwh)
+    heat = heating_split(kwh, base)
+    a, b = hdd_fit(temps, heat)
+    print(
+        f"base {base:.1f} kWh/week | heating {sum(heat):.0f} kWh ({100 * sum(heat) / sum(kwh):.0f} %)"
+    )
+    # print(f"fit  a={a:.1f}  b={b:.2f} kWh/degC-week  = {b / 168 * 1000:.0f} W/degC")
+
+    plot_weekly(df)
