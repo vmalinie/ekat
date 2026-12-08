@@ -1,15 +1,12 @@
 """Optiwatti heating analysis: split, regression, and data loading."""
 
-import csv
 from pathlib import Path
 import matplotlib.pyplot as plt
 import pandas as pd
 import sys
 import logging
 
-logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
-
 
 DATA = Path(__file__).parent.parent.parent / "data" / "optiwatti_weekly.csv"
 
@@ -33,6 +30,9 @@ def hdd_fit(temps: list[float], heat: list[float], t_ref: float = 17.0) -> tuple
     Model heat_i=a+b*max(0, t_ref-t_i), fitted by ordinary least squares over weekly data.
     Returns (intercept a [kwh/week], slope b [kwh/degC-week]).
     Weeks above t_ref contribute x=0, not a negative demand."""
+    if len(temps) != len(heat):
+        raise ValueError(f"Input length mismatch: temps has {len(temps)}, heat has {len(heat)}")
+
     x = [max(0, t_ref - t) for t in temps]
     n = len(x)
     x_bar = sum(x) / n
@@ -42,18 +42,6 @@ def hdd_fit(temps: list[float], heat: list[float], t_ref: float = 17.0) -> tuple
     b = sum(p * q for p, q in zip(dx, dy)) / sum(p * p for p in dx)
     a = y_bar - b * x_bar
     return a, b
-
-
-def load_weekly(path: Path) -> tuple[list[float], list[float]]:
-    """Read the weekly series and return (kwh, temp_c) as a two float lists."""
-    kwh: list[float] = []
-    temps: list[float] = []
-    with path.open(newline="", encoding="utf-8") as fh:
-        reader = csv.DictReader(fh)
-        for row in reader:
-            kwh.append(float(row["kwh"]))
-            temps.append(float(row["temp_c"]))
-    return kwh, temps
 
 
 def plot_weekly(df: pd.DataFrame, out: str = "weekly.png") -> None:
@@ -82,13 +70,15 @@ def plot_weekly(df: pd.DataFrame, out: str = "weekly.png") -> None:
 
 
 if __name__ == "__main__":
-    if not DATA.exists():
-        sys.exit("Error: Data file (optiwatti_weekly.csv) not found.")
+    logging.basicConfig(level=logging.INFO)
 
-    df = pd.read_csv(DATA, parse_dates=["date"]).set_index("date")
+    try:
+        df = pd.read_csv(DATA, parse_dates=["date"]).set_index("date")
+    except FileNotFoundError:
+        sys.exit(f"Error: Data file {DATA} not found.")
     kwh, temps = df["kwh"].tolist(), df["temp_c"].tolist()
 
-    logging.info("Loaded data")
+    logger.info("Loaded data")
 
     base = base_consumption(kwh)
     heat = heating_split(kwh, base)
