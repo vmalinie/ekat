@@ -4,13 +4,14 @@ import csv
 from pathlib import Path
 import matplotlib.pyplot as plt
 import pandas as pd
+import sys
+import logging
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 
 
-DATA = (
-    Path("/home/ville/projects/python_project/ekat/src/ekat/optiwatti.py").parent.parent.parent
-    / "data"
-    / "optiwatti_weekly.csv"
-)
+DATA = Path(__file__).parent.parent.parent / "data" / "optiwatti_weekly.csv"
 
 
 def base_consumption(e_weekly: list[float], n_weeks: int = 8) -> float:
@@ -76,12 +77,18 @@ def plot_weekly(df: pd.DataFrame, out: str = "weekly.png") -> None:
     )
     ax.figure.tight_layout()
     ax.figure.savefig(out, dpi=150)
+    logger.info("Figure saved.")
     plt.close(fig)
 
 
 if __name__ == "__main__":
+    if not DATA.exists():
+        sys.exit("Error: Data file (optiwatti_weekly.csv) not found.")
+
     df = pd.read_csv(DATA, parse_dates=["date"]).set_index("date")
     kwh, temps = df["kwh"].tolist(), df["temp_c"].tolist()
+
+    logging.info("Loaded data")
 
     base = base_consumption(kwh)
     heat = heating_split(kwh, base)
@@ -89,6 +96,6 @@ if __name__ == "__main__":
     print(
         f"base {base:.1f} kWh/week | heating {sum(heat):.0f} kWh ({100 * sum(heat) / sum(kwh):.0f} %)"
     )
-    # print(f"fit  a={a:.1f}  b={b:.2f} kWh/degC-week  = {b / 168 * 1000:.0f} W/degC")
+    print(f"fit  a={a:.1f}  b={b:.2f} kWh/degC-week  = {b / 168 * 1000:.0f} W/degC")
 
     plot_weekly(df)
