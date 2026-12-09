@@ -1,7 +1,7 @@
 [project]
 name = "ekat"
 version = "0.1.0"
-description = "Add your description here"
+description = "This is a Python project and Python implementation of an earlier MATLAB analysis: split a household's electricity consumption into non-heating base and heating demand, fit heating demand against outside temp, and report the result. The long-term goal is an interactive model, where user loads their own fingrid datahub export and gets a heating profile for their own house."
 readme = "README.md"
 authors = [
     { name = "Ville Maliniemi", email = "361562652+vmalinie@users.noreply.github.com" }

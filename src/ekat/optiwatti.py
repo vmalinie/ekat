@@ -45,7 +45,7 @@ def hdd_fit(temps: list[float], heat: list[float], t_ref: float = 17.0) -> tuple
     return a, b
 
 
-def plot_weekly(df: pd.DataFrame, out: str = "weekly.png") -> None:
+def plot_weekly(df: pd.DataFrame, out: str = "weekly_usage_profile.png") -> None:
     """Bar chart of weekly consumption with mean temperature as a line (twin axes)."""
     fig, ax = plt.subplots(figsize=(11, 4.5))
 
