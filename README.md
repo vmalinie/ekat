@@ -13,7 +13,7 @@ Current version uses one year of weekly electricity consumption and temperature 
 First 8 weeks of the data are used to calculate the non-heating weekly mean base consumption. Heating usage is then calculated by subtracting base from the total consumption. Zero heating usage is forced to first 8 weeks. Heating is then fitted against the weekly average outside temperatures located close to my house (undisclosed). Fit is done by simple least-squares method. 
 
 ## Result
-One will have a figure (weekly_usage_profile.png) showing weekly total consumption and outside temperature. Model provides numbers of weekly base consumption (95.5 kwh/week), yearly heating consumption (both absolute 8033 kwh and relative 62%) and fit parameters intercept (a=-32.1) and slope (b=13.97). 
+One will have a figure (weekly_usage_profile.png) showing weekly total consumption and outside temperature. Note that the figure is written by the run, not committed. Model provides numbers of weekly base consumption (95.5 kwh/week), yearly heating consumption (both absolute 8033 kwh and relative 62%) and fit parameters intercept (a=-32.1) and slope (b=13.97). 
 
 ## Limitations
 The analysis assumes the full one-year series: base consumption is the mean of the first eight weeks and heating energy is defined against it. Filtering the period would change both quantities, so the CLI currently accepts only --input and --t-ref.
@@ -27,10 +27,14 @@ Requires [uv](https://docs.astral.sh/uv/) (`curl -LsSf https://astral.sh/uv/inst
 installed automatically by uv.
 
 git clone git@github.com:vmalinie/ekat.git #Fetches the repo.
+
 cd ekat #Enters the project.
+
 uv sync #Dependencies are declared in pyproject.toml and pinned in uv.lock use uv.sync.
+
 uv run ekat #Works beacuse of pyproject.toml. Fallback uv run python -m ekat.optiwatti
 
 ## For development
 "uv run pytest -q" #tests
+
 "uv run ekat --help" #options
