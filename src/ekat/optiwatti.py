@@ -1,9 +1,10 @@
 """Optiwatti heating analysis: split, regression, and data loading."""
 
+import argparse
+import datetime as dt
 from pathlib import Path
 import matplotlib.pyplot as plt
 import pandas as pd
-import sys
 import logging
 
 logger = logging.getLogger(__name__)
@@ -69,23 +70,90 @@ def plot_weekly(df: pd.DataFrame, out: str = "weekly.png") -> None:
     plt.close(fig)
 
 
-if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO)
-
+def _iso_date(value: str) -> dt.date:
+    """Convert yyyy-mm-dd to a date, or fail with an argparse-style message."""
     try:
-        df = pd.read_csv(DATA, parse_dates=["date"]).set_index("date")
-    except FileNotFoundError:
-        sys.exit(f"Error: Data file {DATA} not found.")
-    kwh, temps = df["kwh"].tolist(), df["temp_c"].tolist()
+        return dt.date.fromisoformat(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(f"expected YYY-MM-DD, got {value!r}") from exc
 
-    logger.info("Loaded data")
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    """Parse command-line arguments."""
+    parser = argparse.ArgumentParser(
+        prog="ekat",
+        description="Split weekly consumption into base and heating, then fit a temperature model",
+    )
+    parser.add_argument(
+        "--input",
+        type=Path,
+        default=DATA,
+        metavar="CSV",
+        help="weekly series with columns week, date, kwh, temp_c (default: %(default)s)",
+    )
+    parser.add_argument(
+        "--start",
+        type=_iso_date,
+        metavar="YYYY-MM-DD",
+        help="first date to include (not supported yet)",
+    )
+    parser.add_argument(
+        "--end",
+        type=_iso_date,
+        metavar="YYYY-MM-DD",
+        help="last date to include (not supported yet)",
+    )
+    parser.add_argument(
+        "--t-ref",
+        type=float,
+        default=17.0,
+        help="degree-day reference temperature (default: %(default)s)",
+    )
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> None:
+    """Run the analysis from the command line."""
+
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+    args = parse_args(argv)
+
+    if args.start is not None or args.end is not None:
+        raise SystemExit(
+            "--start/--end are not supported yet: base consumption and the heating split "
+            "are defined over the full series in the input file. Run without them."
+        )
+    try:
+        df = pd.read_csv(args.input, parse_dates=["date"]).set_index("date")
+    except FileNotFoundError:
+        raise SystemExit(f"Error: Data file {args.input} not found.")
+
+    gaps = df.index.to_series().diff().dt.days.iloc[1:]
+    if len(df) != 52 or (gaps != 7).any():
+        raise SystemExit(
+            f"expected 52 contiguous weekly rows, found {len(df)} (gaps: {sorted(set(gaps) - {7})})"
+        )
+    # if args.start is not None:
+    #    df = df[df.index >= pd.Timestamp(args.start)]
+    # if args.end is not None:
+    #    df = df[df.index <= pd.Timestamp(args.end)]
+
+    logger.info(
+        "Loaded %d weeks (%s ... %s)", len(df), df.index.min().date(), df.index.max().date()
+    )
+
+    kwh, temps = df["kwh"].tolist(), df["temp_c"].tolist()
 
     base = base_consumption(kwh)
     heat = heating_split(kwh, base)
-    a, b = hdd_fit(temps, heat)
+    a, b = hdd_fit(temps, heat, t_ref=args.t_ref)
     print(
         f"base {base:.1f} kWh/week | heating {sum(heat):.0f} kWh ({100 * sum(heat) / sum(kwh):.0f} %)"
     )
     print(f"fit  a={a:.1f}  b={b:.2f} kWh/degC-week  = {b / 168 * 1000:.0f} W/degC")
 
     plot_weekly(df)
+
+
+if __name__ == "__main__":
+    main()

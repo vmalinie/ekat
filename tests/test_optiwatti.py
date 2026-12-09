@@ -45,3 +45,10 @@ def test_hdd_fit_length_mismatch():
 #    base = base_consumption(e_weekly)
 #
 #   assert base == pytest.approx(0.0)
+
+# from ekat.optiwatti import parse_args
+
+# def test_parse_args_defaults():
+#    args = parse_args([])
+#    assert args.input == DATA
+#    assert args.start is None
