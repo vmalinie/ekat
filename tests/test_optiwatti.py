@@ -1,6 +1,13 @@
 import pytest
+import pandas as pd
 
-from ekat.optiwatti import base_consumption, heating_split, hdd_fit
+from ekat.optiwatti import (
+    DATA,
+    base_consumption,
+    fit_by_regime,
+    hdd_fit,
+    heating_split,
+)
 
 
 def test_base_consumption():
@@ -39,6 +46,15 @@ def test_hdd_fit_length_mismatch():
         hdd_fit(temps, heat)
 
 
+def test_fit_by_regime():
+    df = pd.read_csv(DATA, parse_dates=["date"]).set_index("date")
+    kwh = df["kwh"].tolist()
+    df = df.assign(heat=heating_split(kwh, base_consumption(kwh)))
+    fits = fit_by_regime(df)
+    assert fits["before"] == pytest.approx((-14.96, 16.96), abs=0.05)
+    assert fits["after"] == pytest.approx((-22.24, 15.02), abs=0.05)
+
+
 # def test_deliberately_wrong_base_consumption():
 #    e_weekly = [97, 78, 97, 125, 89, 106, 89, 83]
 #
@@ -47,8 +63,3 @@ def test_hdd_fit_length_mismatch():
 #   assert base == pytest.approx(0.0)
 
 # from ekat.optiwatti import parse_args
-
-# def test_parse_args_defaults():
-#    args = parse_args([])
-#    assert args.input == DATA
-#    assert args.start is None
