@@ -13,13 +13,23 @@ Current version uses one year of weekly electricity consumption and temperature 
 First 8 weeks of the data are used to calculate the non-heating weekly mean base consumption. Heating usage is then calculated by subtracting base from the total consumption. Zero heating usage is forced to first 8 weeks. Heating is then fitted against the weekly average outside temperatures located close to my house. Fit is done by simple least-squares method. Note that there are two fits: before and after the installment of Optiwatti smart heating system. Installment happened just before the end of December. Non-heating period (above 14 degrees celsius average temperature) are excluded in both the beginning and the end of the whole period.
 
 ## Result
-One will have a figure 1 (weekly_usage_profile.png) showing weekly total consumption and outside temperature, figure 2 (scatter_regimes.png) showing scatter plots and fitted lines for heating season before and after Optiwatti installment, and figure 3 (monthly_profile.png) showing measured monthly total consumption and modeled average consumption based on long-term average monthly temperatures of Oulu and heating profiles before and after Optiwatti installment. Note that the figures are written by the run, not committed. Model provides numbers of weekly base consumption (95.5 kwh/week),  fit parameters:
+One will have a figure 1 (weekly_usage_profile.png) showing weekly total consumption and outside temperature, figure 2 (scatter_regimes.png) showing scatter plots and fitted lines for heating season before and after Optiwatti installment, and figure 3 (monthly_profile.png) showing measured monthly total consumption and modeled average consumption based on long-term average monthly temperatures of Oulu and heating profiles before and after Optiwatti installment. Note that the figures are written by the run, not committed. 
+Model provides weekly numbers:
+
+base 95.5 kWh/week
+
 before (n=19):  a= -14.96  b= 16.96 kWh/degC-week  = 101 W/degC
+
 after  (n=23):  a= -22.24  b= 15.02 kWh/degC-week  = 89 W/degC
+
 and yearly modeled values: 
+
 yearly base 4966.0 kWh
+
 before: heating   9184 kWh | total  14150 kWh
+
 after: heating   7780 kWh | total  12746 kWh
+
 saving: heating 15.3 % | total 9.9 %
 
 ## Limitations
