@@ -55,3 +55,6 @@ uv run ekat #Works beacuse of pyproject.toml. Fallback uv run python -m ekat.opt
 "uv run pytest -q" #tests
 
 "uv run ekat --help" #options
+
+## License
+code MIT, data CC BY 4.0
